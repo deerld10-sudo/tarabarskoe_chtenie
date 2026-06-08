@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Тарабара · тренажёр тарабарского чтения</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0e1116;--bg2:#161b22;--line:#262d38;--card:#f5f3ee;--ink:#1c1f24;--acc:#5ad1c4;--acc2:#7aa2ff;--dim:#7a8595;}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:radial-gradient(900px 500px at 12% -10%,#15212a 0%,transparent 55%),radial-gradient(800px 500px at 100% 110%,#1a1626 0%,transparent 55%),var(--bg);color:#e7ecf2;font-family:'Manrope',system-ui,sans-serif;min-height:100vh;padding:18px 12px 50px;display:flex;flex-direction:column;align-items:center}
+  .wrap{width:100%;max-width:900px}
+  header{text-align:center;margin-bottom:14px}
+  h1{font-family:'Unbounded',sans-serif;font-weight:700;font-size:clamp(24px,7vw,30px);letter-spacing:-.5px}
+  h1 b{color:var(--acc)}
+  .sub{color:var(--dim);font-size:13px;margin-top:6px}
+  .panel{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:16px}
+  textarea{width:100%;min-height:78px;resize:vertical;background:#0f141b;border:1px solid var(--line);border-radius:12px;color:#dbe2ea;font-family:'Manrope';font-size:15px;line-height:1.6;padding:13px}
+  textarea:focus{outline:none;border-color:var(--acc2)}
+
+  .book{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+  .upWrap{position:relative;overflow:hidden;flex:1 1 100%}
+  .upWrap input{position:absolute;inset:0;opacity:0;cursor:pointer}
+  .upWrap button{width:100%}
+  .book .title{color:var(--acc);flex:1;min-width:0;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .book .pg{min-width:72px;text-align:center;color:var(--acc);font-size:14px;cursor:pointer;border-bottom:1px dashed #2a3340;padding-bottom:1px}
+  .book .pg:hover{color:var(--acc2)}
+  .book .pgbtn{flex:none;padding:10px 16px}
+
+  .mode{display:flex;gap:6px;background:#0f141b;border:1px solid var(--line);border-radius:12px;padding:5px;margin:16px 0 12px;width:fit-content}
+  .mode button{border:none;background:transparent;color:var(--dim);font-weight:700;font-size:14px;padding:8px 20px;border-radius:9px;cursor:pointer}
+  .mode button.on{background:var(--acc);color:#06231f}
+  .level-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .level-row label{font-size:12px;letter-spacing:1.3px;text-transform:uppercase;color:var(--dim)}
+  .level-row .lv{font-family:'Unbounded';font-size:20px;color:var(--acc);margin-left:auto}
+  .level-row input[type=range]{flex:1 1 100%;accent-color:var(--acc);height:4px;margin:2px 0}
+  .toggles{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
+  .tgl{font-family:'Manrope';font-weight:600;font-size:13px;cursor:pointer;background:#0f1820;border:1px solid #2a3340;color:#9fb0c0;padding:9px 13px;border-radius:11px;transition:.13s}
+  .tgl:hover{border-color:var(--acc)}
+  .tgl.on{background:#0f2622;border-color:var(--acc);color:var(--acc)}
+  .tgl.on.b{background:#101a2e;border-color:var(--acc2);color:var(--acc2)}
+  .tgl .pct{opacity:.7;font-weight:500}
+  .hint{color:var(--dim);font-size:12px;margin-top:10px;line-height:1.5}
+
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  button.act{font-family:'Manrope';font-weight:600;font-size:15px;cursor:pointer;background:var(--bg2);color:#e7ecf2;border:1px solid var(--line);padding:12px 16px;border-radius:11px;transition:.15s}
+  button.act:hover{border-color:var(--acc);color:var(--acc)}
+  button.primary{background:var(--acc);color:#06231f;border-color:var(--acc)}
+  button.ghost{flex:1;min-width:108px}
+  .step{display:flex;gap:8px;margin-top:8px}
+  .step button{flex:1}
+
+  .output{background:var(--card);color:var(--ink);border-radius:16px;padding:30px 22px;font-size:clamp(19px,3vw,25px);line-height:2;min-height:200px;box-shadow:0 26px 50px -24px rgba(0,0,0,.75);margin-top:14px;overflow-wrap:anywhere}
+  .output p{margin-bottom:14px}.output p:last-child{margin-bottom:0}
+  .output .w{display:inline-block}
+
+  details{margin-top:14px;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:0 16px}
+  summary{cursor:pointer;padding:13px 0;color:var(--acc);font-size:15px;font-weight:600}
+  details p{padding-bottom:14px;color:#bcc6d2;font-size:14px;line-height:1.7}
+  details b{color:var(--acc)}
+  .note{color:var(--dim);font-size:12px;text-align:center;margin-top:16px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Тара<b>бара</b></h1>
+    <div class="sub">тарабарское чтение · ползунок + ручной выбор искажений · свои книги</div>
+  </header>
+
+  <div class="panel">
+    <textarea id="src" spellcheck="false"></textarea>
+    <div class="book">
+      <div class="upWrap"><button class="act" id="upBtn">📖 Загрузить книгу (.epub / .txt)</button><input type="file" id="file" accept=".epub,.txt"></div>
+      <div class="title" id="bookTitle">Тестовый текст</div>
+      <button class="act pgbtn" id="pgPrev">‹</button>
+      <div class="pg" id="pg" title="Нажми, чтобы перейти к странице">—</div>
+      <button class="act pgbtn" id="pgNext">›</button>
+    </div>
+
+    <div class="mode">
+      <button id="mAuto" class="on">Авто</button>
+      <button id="mMan">Ручной</button>
+    </div>
+    <div class="level-row">
+      <label id="slabel">Уровень</label>
+      <div class="lv" id="lv">1</div>
+      <input type="range" id="slider" min="1" max="100" value="1">
+    </div>
+    <div class="toggles" id="toggles">
+      <button class="tgl" data-k="anagram">Буквы вперемешку<span class="pct"></span></button>
+      <button class="tgl" data-k="vowel">Без гласных<span class="pct"></span></button>
+      <button class="tgl b" data-k="mirror">Слова наоборот<span class="pct"></span></button>
+      <button class="tgl b" data-k="orderRev">Слова справа налево</button>
+      <button class="tgl b" data-k="noSpace">Без пробелов<span class="pct"></span></button>
+      <button class="tgl b" data-k="rotate">Вверх ногами</button>
+      <button class="tgl b" data-k="flip">Зеркало</button>
+    </div>
+    <div class="hint">«Авто» — искажения копятся по ползунку. Тыкни кнопку — перейдёшь в «Ручной». «Вверх ногами» и «Зеркало» применяются к каждому слову, читаешь нормально сверху вниз.</div>
+
+    <div class="btns">
+      <button class="act primary ghost" id="gen">↻ Сгенерировать</button>
+      <button class="act ghost" id="reveal">👁 Оригинал</button>
+      <button class="act ghost" id="copy">⎘ Копировать</button>
+    </div>
+    <div class="step">
+      <button class="act" id="prev">‹ Легче</button>
+      <button class="act" id="next">Сложнее ›</button>
+    </div>
+  </div>
+
+  <div class="output" id="out"></div>
+
+  <details>
+    <summary>Как это работает</summary>
+    <p>Смысл — раскачать <b>антиципацию</b>: мозг считывает контур слова целиком, и когда текст «сломан», внутренний голос замолкает, а смысл вытягивается из контекста.<br><br><b>Авто:</b> ползунок 1–100 наращивает искажения слоями. <b>Ручной:</b> кнопками включаешь только нужное, ползунок задаёт интенсивность. Дочитал — «Оригинал» для проверки. Книга и страница запоминаются автоматически.</p>
+  </details>
+
+  <div class="note">Книга, страница и настройки сохраняются в памяти браузера. Работает офлайн.</div>
+</div>
+
+<script>
+/* ---- EPUB / txt loader ---- */
+async function inflateRaw(u8){const ds=new DecompressionStream('deflate-raw');const w=ds.writable.getWriter();w.write(u8);w.close();return new Uint8Array(await new Response(ds.readable).arrayBuffer());}
+function parseZip(buf){const dv=new DataView(buf),u8=new Uint8Array(buf);let e=-1;for(let i=buf.byteLength-22;i>=0;i--){if(dv.getUint32(i,true)===0x06054b50){e=i;break;}}if(e<0)throw'zip';const cnt=dv.getUint16(e+10,true),off=dv.getUint32(e+16,true);let p=off;const en=[];for(let n=0;n<cnt;n++){if(dv.getUint32(p,true)!==0x02014b50)break;const method=dv.getUint16(p+10,true),cs=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true);const name=new TextDecoder().decode(u8.subarray(p+46,p+46+nl));en.push({name,method,cs,lo});p+=46+nl+xl+cl;}return{dv,u8,en};}
+async function readEntry(z,en){const p=en.lo;if(z.dv.getUint32(p,true)!==0x04034b50)throw'lh';const nl=z.dv.getUint16(p+26,true),xl=z.dv.getUint16(p+28,true),st=p+30+nl+xl;const d=z.u8.subarray(st,st+en.cs);return en.method===0?d:await inflateRaw(d);}
+function rpath(dir,href){href=href.split('#')[0];const o=[];(dir+href).split('/').forEach(s=>{if(s==='..')o.pop();else if(s===''||s==='.')return;else o.push(s);});return o.join('/');}
+function deEnt(s){const t=document.createElement('textarea');t.innerHTML=s;return t.value;}
+function htmlParas(html,out){html=html.replace(/<head[\s\S]*?<\/head>/gi,'').replace(/<script[\s\S]*?<\/script>/gi,'').replace(/<style[\s\S]*?<\/style>/gi,'');html=html.replace(/<br\s*\/?>/gi,'\n').replace(/<\/(p|div|h[1-6]|li|section|blockquote|tr)>/gi,'\n');const txt=deEnt(html.replace(/<[^>]+>/g,''));txt.split(/\n+/).forEach(l=>{const t=l.replace(/\s+/g,' ').trim();if(t)out.push(t);});}
+async function epubParas(buf){const z=parseZip(buf);const dec=new TextDecoder('utf-8');const find=n=>z.en.find(x=>x.name===n||x.name===decodeURIComponent(n));const get=async n=>dec.decode(await readEntry(z,find(n)));const cont=await get('META-INF/container.xml');const opfPath=/full-path="([^"]+)"/.exec(cont)[1];const opf=await get(opfPath);const dir=opfPath.includes('/')?opfPath.replace(/[^/]+$/,''):'';const man={};(opf.match(/<item\b[^>]*>/gi)||[]).forEach(tag=>{const id=(/id="([^"]+)"/.exec(tag)||[])[1];const href=(/href="([^"]+)"/i.exec(tag)||[])[1];if(id&&href)man[id]=href;});const spine=[...opf.matchAll(/<itemref\b[^>]*idref="([^"]+)"/gi)].map(m=>m[1]);const out=[];for(const id of spine){const href=man[id];if(!href)continue;const en=find(rpath(dir,href));if(!en)continue;try{htmlParas(dec.decode(await readEntry(z,en)),out);}catch(e){}}return out;}
+function paginate(paras,wpp){const pg=[];let cur=[],c=0;for(const p of paras){const w=p.split(/\s+/).length;if(c+w>wpp&&cur.length){pg.push(cur.join('\n'));cur=[];c=0;}cur.push(p);c+=w;}if(cur.length)pg.push(cur.join('\n'));return pg;}
+async function loadBookFile(f,wpp){let paras;if(/\.epub$/i.test(f.name)){paras=await epubParas(await f.arrayBuffer());}else{paras=(await f.text()).split(/\n+/).map(s=>s.replace(/\s+/g,' ').trim()).filter(Boolean);}if(!paras.length)throw'empty';return paginate(paras,wpp);}
+
+/* ---- browser memory (IndexedDB) ---- */
+function idb(){return new Promise((res,rej)=>{try{const r=indexedDB.open('tarabara-reader',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);}catch(e){rej(e);}});}
+async function idbGet(k){try{const db=await idb();return await new Promise((res,rej)=>{const rq=db.transaction('kv').objectStore('kv').get(k);rq.onsuccess=()=>res(rq.result);rq.onerror=()=>rej(rq.error);});}catch(e){return null;}}
+async function idbSet(k,v){try{const db=await idb();return await new Promise((res,rej)=>{const tx=db.transaction('kv','readwrite');tx.objectStore('kv').put(v,k);tx.oncomplete=()=>res(true);tx.onerror=()=>rej(tx.error);});}catch(e){return false;}}
+
+/* ---- distortion engine ---- */
+const DEFAULT=`В Академии Драконьего Полёта первый урок всегда начинался на рассвете. Юные всадники выходили на широкий каменный двор, где их уже ждали драконы — кто-то нетерпеливо бил хвостом, кто-то ещё дремал, выпуская из ноздрей струйки тёплого дыма.
+Магистр Орвин говорил, что между всадником и драконом должна возникнуть невидимая нить доверия, и без неё не помогут ни сёдла, ни заклинания. Лина подошла к своему дракону с замиранием сердца. Огромный зверь опустил голову, посмотрел на неё янтарным глазом — и она вдруг поняла, что больше не боится.`;
+
+const $=id=>document.getElementById(id);
+const VOW='аеёиоуыэюяАЕЁИОУЫЭЮЯ';
+const ANALOG=['anagram','vowel','mirror','noSpace'];
+let mode='auto',level=1,revealing=false,eff={};
+let manual={anagram:false,vowel:false,mirror:false,orderRev:false,noSpace:false,rotate:false,flip:false};
+let distortedHTML='',distortedText='';
+let pages=[DEFAULT],curPage=0,bookName='Тестовый текст',hasBook=false;
+
+const rnd=()=>Math.random();
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+function autoParams(L){return{anagram:clamp(L/15,0,1),vowel:clamp((L-15)/22,0,1),mirror:clamp((L-32)/22,0,1),orderRev:L>=48,noSpace:clamp((L-62)/26,0,1),rotate:L>=84,flip:L>=95};}
+function effective(){if(mode==='auto')return autoParams(level);const I=level/100;return{anagram:manual.anagram?I:0,vowel:manual.vowel?I:0,mirror:manual.mirror?I:0,orderRev:manual.orderRev,noSpace:manual.noSpace?I:0,rotate:manual.rotate,flip:manual.flip};}
+const onMap=e=>({anagram:e.anagram>0,vowel:e.vowel>0,mirror:e.mirror>0,orderRev:e.orderRev,noSpace:e.noSpace>0,rotate:e.rotate,flip:e.flip});
+
+function splitWord(t){const lead=(t.match(/^\P{L}+/u)||[''])[0];const trail=(t.match(/\P{L}+$/u)||[''])[0];const core=t.slice(lead.length,t.length-trail.length);return{lead,core,trail};}
+function shuffleMiddle(core){const a=[...core];if(a.length<=3)return core;const first=a[0],last=a[a.length-1],mid=a.slice(1,-1);for(let i=mid.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[mid[i],mid[j]]=[mid[j],mid[i]];}let res=first+mid.join('')+last;if(res===core&&mid.length>1){[mid[0],mid[1]]=[mid[1],mid[0]];res=first+mid.join('')+last;}return res;}
+const reverseCore=c=>[...c].reverse().join('');
+function dropVowels(core,prob){return [...core].filter(ch=>!(VOW.includes(ch)&&rnd()<prob)).join('')||core[0]||'';}
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function transformWord(t,p){const{lead,core,trail}=splitWord(t);if(!core)return t;let c=core;if(rnd()<p.mirror)c=reverseCore(c);else if(rnd()<p.anagram)c=shuffleMiddle(c);if(p.vowel>0)c=dropVowels(c,p.vowel);return lead+c+trail;}
+function wrapTok(tok){const tf=[];if(eff.rotate)tf.push('rotate(180deg)');if(eff.flip)tf.push('scaleX(-1)');const safe=esc(tok);return tf.length?`<span class="w" style="transform:${tf.join(' ')}">${safe}</span>`:safe;}
+
+function generate(){
+  eff=effective();
+  const text=$('src').value.trim()||DEFAULT;
+  const paras=text.split(/\n+/).filter(x=>x.trim());
+  const outP=[],plainP=[];
+  paras.forEach(para=>{
+    let toks=para.split(/\s+/).map(t=>transformWord(t,eff));
+    if(eff.orderRev)toks=toks.reverse();
+    let html='',plain='';
+    toks.forEach((tok,i)=>{html+=wrapTok(tok);plain+=tok;if(i<toks.length-1){const sp=rnd()<eff.noSpace?'':' ';html+=sp;plain+=sp;}});
+    outP.push('<p>'+html+'</p>');plainP.push(plain);
+  });
+  distortedHTML=outP.join('');distortedText=plainP.join('\n\n');
+  revealing=false;$('reveal').textContent='👁 Оригинал';
+  render();updateUI();
+}
+function render(){const out=$('out');if(revealing){const text=$('src').value.trim()||DEFAULT;out.innerHTML=text.split(/\n+/).filter(x=>x.trim()).map(x=>'<p>'+esc(x)+'</p>').join('');}else out.innerHTML=distortedHTML;}
+function updateUI(){
+  const on=onMap(eff);
+  document.querySelectorAll('.tgl').forEach(btn=>{const k=btn.dataset.k,active=on[k];btn.classList.toggle('on',active);const pct=btn.querySelector('.pct');if(pct)pct.textContent=(active&&ANALOG.includes(k))?' · '+Math.round(eff[k]*100)+'%':'';});
+  $('mAuto').classList.toggle('on',mode==='auto');$('mMan').classList.toggle('on',mode==='manual');
+  $('slabel').textContent=mode==='auto'?'Уровень':'Интенсивность';
+  $('lv').textContent=mode==='auto'?level:level+'%';$('slider').value=level;
+  $('pg').textContent=pages.length>1?(curPage+1)+' / '+pages.length:'—';
+}
+function toManual(){if(mode==='auto'){manual=onMap(autoParams(level));mode='manual';}}
+
+/* persistence */
+function saveBook(){if(hasBook)idbSet('book',{name:bookName,pages});}
+function savePos(){if(hasBook)idbSet('pos',{name:bookName,page:curPage});}
+function saveCfg(){idbSet('cfg',{mode,level,manual});}
+
+$('mAuto').onclick=()=>{mode='auto';generate();saveCfg();};
+$('mMan').onclick=()=>{toManual();generate();saveCfg();};
+document.querySelectorAll('.tgl').forEach(btn=>btn.onclick=()=>{toManual();const k=btn.dataset.k;manual[k]=!manual[k];generate();saveCfg();});
+$('slider').oninput=e=>{level=+e.target.value;generate();};
+$('slider').addEventListener('change',saveCfg);
+$('gen').onclick=generate;
+$('prev').onclick=()=>{level=clamp(level-1,1,100);generate();saveCfg();};
+$('next').onclick=()=>{level=clamp(level+1,1,100);generate();saveCfg();};
+$('reveal').onclick=()=>{revealing=!revealing;$('reveal').textContent=revealing?'🙈 Скрыть':'👁 Оригинал';render();};
+$('copy').onclick=async()=>{const txt=revealing?($('src').value.trim()||DEFAULT):distortedText;try{await navigator.clipboard.writeText(txt);$('copy').textContent='✓ Готово';setTimeout(()=>$('copy').textContent='⎘ Копировать',1400);}catch(e){$('copy').textContent='выдели вручную';setTimeout(()=>$('copy').textContent='⎘ Копировать',1800);}};
+$('src').addEventListener('input',()=>{if(!revealing)generate();});
+$('pgPrev').onclick=()=>{if(curPage>0){curPage--;$('src').value=pages[curPage];generate();savePos();}};
+$('pgNext').onclick=()=>{if(curPage<pages.length-1){curPage++;$('src').value=pages[curPage];generate();savePos();}};
+$('pg').onclick=()=>{if(pages.length<2)return;const ans=prompt('Перейти к странице (1–'+pages.length+'):',String(curPage+1));if(ans===null)return;const n=parseInt(ans,10);if(!isNaN(n)){curPage=Math.max(0,Math.min(pages.length-1,n-1));$('src').value=pages[curPage];generate();savePos();}};
+$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('bookTitle').textContent='Загружаю…';try{pages=await loadBookFile(f,170);curPage=0;bookName=f.name.replace(/\.[^.]+$/,'');hasBook=true;$('bookTitle').textContent=bookName;$('src').value=pages[0];generate();saveBook();savePos();}catch(err){pages=[DEFAULT];bookName='Тестовый текст';hasBook=false;curPage=0;$('bookTitle').textContent=bookName;$('src').value=DEFAULT;generate();alert('Не удалось открыть файл. EPUB поддерживается не во всех браузерах — попробуй .txt или открой в Chrome/Safari.');}};
+
+async function restore(){
+  const cfg=await idbGet('cfg');
+  if(cfg){mode=cfg.mode==='manual'?'manual':'auto';level=cfg.level||1;if(cfg.manual)manual=cfg.manual;}
+  const book=await idbGet('book');
+  if(book&&book.pages&&book.pages.length){pages=book.pages;bookName=book.name;hasBook=true;$('bookTitle').textContent=bookName;const pos=await idbGet('pos');curPage=(pos&&pos.name===bookName)?Math.max(0,Math.min(pages.length-1,pos.page||0)):0;$('src').value=pages[curPage];}
+  generate();
+}
+$('src').value=DEFAULT;
+restore();
+</script>
+</body>
+</html>
